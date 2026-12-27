@@ -10,7 +10,7 @@ sahne.fog = new THREE.Fog('#cfe2ee', 150, 420);
 
 /* Bölümler (her dosya kendi bölümünü ekler) ve video kadrajı */
 const BOLUMLER = { gez:{ ad:'Gez', gir() { degis({ mod:'normal', rota:null, vurgu:null, robot:false, engel:[], hedefK:null, isik:null }); sayi.by = 1; } } };
-const SERBEST = () => bolum === 'ic' || bolum === 'drone';      // kamerayı kendi yöneten bölümler
+const SERBEST = () => bolum === 'ic' || bolum === 'etkinlik' || bolum === 'drone' || bolum === 'gezgin' || bolum === 'veli';      // kamerayı kendi yöneten bölümler
 let bolum = 'gez', oynatim = null, mesgul = false, kayit = null, bicim = 'reels', yakinlik = 1;
 const FORMAT = { reels:{ ad:'Reels (dikey)', w:1080, h:1920 }, kare:{ ad:'Kare', w:1080, h:1080 }, yatay:{ ad:'Yatay (tahta)', w:1920, h:1080 } };
 const kadrajAcik = () => !!kayit || bolum === 'film';
@@ -21,9 +21,9 @@ gunes.castShadow = true; gunes.shadow.mapSize.set(4096, 4096); gunes.shadow.bias
 Object.assign(gunes.shadow.camera, { left:-75, right:75, top:60, bottom:-60, near:10, far:300 });
 sahne.add(gok, gunes);
 const kubbe = new THREE.Mesh(new THREE.SphereGeometry(700, 24, 16), new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false, fog:false,
-  uniforms:{ ust:{ value:new THREE.Color() }, alt:{ value:new THREE.Color() } },
+  uniforms:{ ust:{ value:new THREE.Color() }, alt:{ value:new THREE.Color() }, cak:{ value:0 } },
   vertexShader:'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform vec3 ust,alt;varying float h;void main(){gl_FragColor=vec4(mix(alt,ust,pow(clamp(h*1.7,0.,1.),.65)),1.);\n#include <colorspace_fragment>\n}' }));
+  fragmentShader:'uniform vec3 ust,alt;uniform float cak;varying float h;void main(){gl_FragColor=vec4(mix(mix(alt,ust,pow(clamp(h*1.7,0.,1.),.65)),vec3(.62,.68,.86),cak*.75),1.);\n#include <colorspace_fragment>\n}' }));
 kubbe.material.toneMapped = false; kamera.far = 1000; sahne.add(kubbe);
 const yg = new THREE.BufferGeometry(), yp = [];
 for (let i = 0; i < 700; i++) { const a = rnd() * 6.283, y = .08 + rnd() * .9, r = Math.sqrt(1 - y * y); yp.push(Math.cos(a) * r * 650, y * 650, Math.sin(a) * r * 650); }
@@ -43,12 +43,12 @@ sonZaman = (ad, acik) => {
   if (h) {                                                      // kar, yağmur, sonbahar göğü ve ışığı değiştirir
     const u = kubbe.material.uniforms, c = new THREE.Color(), q = h[2] * (ad === 'gunduz' ? 1 : gece ? .3 : .55); u.ust.value.lerp(c.set(h[0]).multiplyScalar(K), q); u.alt.value.lerp(c.set(h[1]).multiplyScalar(K), q); sahne.fog.color.copy(u.alt.value); gunes.intensity *= h[3]; gok.intensity *= h[4];
   }
-  sahne.fog.near = h ? h[5] : 150; sahne.fog.far = h ? h[6] : 420; document.querySelectorAll('#hava button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === S.hava));
+  sahne.fog.near = h ? h[5] : 150; sahne.fog.far = h ? h[6] : 420; document.querySelectorAll('#hava button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === 'oto' ? otoHava?.acik : b.dataset.h === S.hava));
   const l = acik === null ? z.lamba : acik ? Math.max(20, z.lamba) : 0, e = acik === null ? z.isik : acik ? Math.max(1.1, z.isik) : 0;
   cizer.toneMappingExposure = z.poz; lambalar.forEach(q => { q.intensity = l; q.visible = l > 0; });
-  icLamba.forEach(q => { q.intensity = gece ? 9 : ad === 'aksam' ? 6.5 : 3.6; });
+  icLamba.forEach(q => { q.intensity = q.userData.g = gece ? 9 : ad === 'aksam' ? 6.5 : 3.6; });
   MAL.isik.emissiveIntensity = e; MAL.cam.emissive.set(acik ? '#ffc46b' : '#000'); MAL.cam.emissiveIntensity = acik ? e : 0; CMAL.isik.emissiveIntensity = z.isik;
-  tabela.material[4].emissiveIntensity = gece && acik !== false ? .8 : .12; yildiz.visible = gece && !(S.hava === 'kar' || S.hava === 'yagmur');
+  tabela.material[4].emissiveIntensity = gece && acik !== false ? .8 : .12; yildiz.visible = gece && !(S.hava === 'kar' || YAGMURLU(S.hava)); gok.userData.g = gok.intensity;
   document.querySelectorAll('#zaman button').forEach(b => b.setAttribute('aria-pressed', b.dataset.z === ad));
 };
 golge = () => { cizer.shadowMap.needsUpdate = true; };
@@ -74,8 +74,8 @@ function git(k) {
   if (sakin) Object.assign(durum, kopya(hedef));
 }
 function sinirla() {
-  hedef.r = sik(hedef.r, 9, 150); hedef.e = sik(hedef.e, 3, 88);
-  hedef.h[0] = sik(hedef.h[0], -34, 48); hedef.h[1] = sik(hedef.h[1], 0, 22); hedef.h[2] = sik(hedef.h[2], -16, 24);
+  hedef.r = sik(hedef.r, 9, 150); hedef.e = sik(hedef.e, bolum === 'ozel' ? -30 : 3, 88);
+  hedef.h[0] = sik(hedef.h[0], -34, 48); hedef.h[1] = sik(hedef.h[1], 0, bolum === 'ozel' ? 60 : 22); hedef.h[2] = sik(hedef.h[2], -16, 24);
 }
 
 const sakin = matchMedia('(prefers-reduced-motion:reduce)').matches, R = Math.PI / 180;
@@ -84,7 +84,7 @@ function kamerayiKoy() {
   const { a, e, r, h } = durum, x = h[0] + r * Math.sin(a * R) * Math.cos(e * R), z = h[2] + r * Math.cos(a * R) * Math.cos(e * R);
   let y = h[1] + r * Math.sin(e * R); kamera.near = YAKIN();
   const tasma = Math.max(-53 - x, x - 66, DIS.z0 - z, z - 36, 0);     // arsanın dışında evlerin üstünde kal
-  y = Math.max(y, .8 + sik(tasma / 7, 0, 1) * 17);
+  if (S.mod !== 'ic') y = Math.max(y, .8 + sik(tasma / 7, 0, 1) * 17);
   kamera.position.set(x, y, z); kamera.lookAt(h[0], h[1], h[2]); if (S.mod === 'ic') icIsikYeri(x, y, z);
   if (S.rota?.tur === 'deprem' && sayi.tt > .1 && sayi.tt < 7 && !sakin) { const g = r * .0035 * Math.min(1, (7 - sayi.tt) / 2); kamera.position.x += Math.sin(sayi.tt * 41) * g; kamera.position.y += Math.sin(sayi.tt * 53) * g; } kubbe.position.copy(kamera.position); yildiz.position.copy(kamera.position); yagisMerkez();
 }
@@ -92,7 +92,7 @@ function kamerayiKoy() {
 /* Fare, dokunma, tekerlek */
 const parmak = new Map(); let onceki = null, sonHareket = 0;
 const dokundu = () => { sonHareket = performance.now(); $('#ipucu').classList.add('git'); };
-tuval.addEventListener('pointerdown', o => { if (oynatim) return; if (BOLUMLER[bolum].dokun?.(o)) return; tuval.setPointerCapture(o.pointerId); parmak.set(o.pointerId, o); onceki = null; dokundu(); });
+tuval.addEventListener('pointerdown', o => { if (oynatim) return BOLUMLER.film.dokun(o); if (BOLUMLER[bolum].dokun?.(o)) return; tuval.setPointerCapture(o.pointerId); parmak.set(o.pointerId, o); onceki = null; dokundu(); });
 for (const t of ['pointerup', 'pointercancel']) tuval.addEventListener(t, o => { parmak.delete(o.pointerId); onceki = null; });
 function kaydir(dx, dy) {
   const k = durum.r * .0012, a = durum.a * R;
@@ -136,23 +136,27 @@ $('#acilar').innerHTML = Object.entries(ACI).map(([k, v]) => `<button data-a="${
 $('#acilar').addEventListener('click', o => { const k = o.target.dataset.a; if (k) { $('#bilgi').hidden = true; git(ACI[k]); dokundu(); } });
 $('#ayarBtn').addEventListener('click', () => { const g = $('#ayarlar').hidden; $('#ayarlar').hidden = !g; $('#ayarBtn').setAttribute('aria-expanded', g); });
 $('#zaman').addEventListener('click', o => o.target.dataset.z && degis({ zaman:o.target.dataset.z }));
-$('#hava').addEventListener('click', o => o.target.dataset.h && havaSec(o.target.dataset.h)); $('#zilBtn').addEventListener('click', () => zilCal());
+$('#hava').addEventListener('click', o => { const h = o.target.dataset.h; if (!h) return; if (h === 'oto') return otoHava.ayar(!otoHava.acik); otoHava.ayar(false); havaSec(h); }); $('#zilBtn').addEventListener('click', () => zilCal());
 $('#arac').addEventListener('change', o => degis({ arac:o.target.checked })); $('#ortam').addEventListener('change', o => { ortam.acik = o.target.checked; depo.koy('ortam', ortam.acik); ortam.tik(); });
 const boyaDugme = () => document.querySelectorAll('#boya button').forEach(q => q.setAttribute('aria-pressed', q.dataset.b === (S.renk.taban || RENK.taban)));
 $('#boya').addEventListener('click', o => { const b = o.target.dataset.b; if (b) { degis({ renk:{ ...S.renk, taban:b } }); boyaDugme(); } });
 
 /* Bölüm adları: n = hangi yönden bakınca görünsün */
 const BOLUM = [
-  { ad:'Ana giriş', p:[10.2,6.6,9], n:[0,1], k:{ a:18, e:12, r:21, h:[11,3.4,9] }, y:'Geniş merdiven, engelli rampası ve üstünde mavi okul tabelası.' },
-  { ad:'İkinci giriş', p:[-6.5,5.6,9], n:[0,1], k:{ a:-16, e:12, r:17, h:[-6.5,3,9] }, y:'Ön cephenin ortasındaki küçük merdivenli kapı.' },
+  { ad:'Ana giriş', p:[10.2,6.6,9], n:[0,1], k:{ a:18, e:12, r:21, h:[11,3.4,9] }, y:'Geniş merdiven, engelli rampası ve üstünde mavi okul tabelası ile saati, tarihi ve duyuruları gösteren elektronik pano.' },
+  { ad:'Ana sınıfı girişi', p:[-6.5,5.6,9], n:[0,1], k:{ a:-16, e:12, r:17, h:[-6.5,3,9] }, y:'Ön cephenin ortasındaki küçük merdivenli kapı, ana sınıflarına açılır.' },
   { ad:'Kemerli çatı', p:[0,24,0], k:{ a:-50, e:24, r:40, h:[-6,19,0] }, y:'Beyaz metal kaplama. Sol ucunda, kemerin altında büyük bir pencere var.' },
   { ad:'Merdiven kulesi', p:[25.5,22.8,-3], k:{ a:58, e:14, r:38, h:[23,11,-2] }, y:'Dışarı çıkan kule: önünde küçük kare pencereler, yanında boydan boya cam, tepesinde su depoları.' },
   { ad:'Yan kanat', p:[-26,17.6,3], k:{ a:-50, e:16, r:38, h:[-24,9,2] }, y:'Ana binadan alçak, düz çatılı bölüm. Renkli camları yandan görülür.' },
   { ad:'Basket potası', n:[1,0], p:[27.2,4.2,-5], k:{ a:72, e:12, r:15, h:[27,2.8,-4.4] }, y:'Merdiven kulesinin yan duvarına monte edilmiş tek pota.' },
-  { ad:'Bayrak', p:[21.3,10.6,7.4], k:{ a:36, e:8, r:20, h:[22.8,5.5,6] }, y:'Kule ile ana binanın birleştiği iç köşedeki bayrak direği.' },
-  { ad:'Atatürk büstü', yak:48, p:[22.8,3.8,5.6], k:{ a:52, e:9, r:9.5, h:[22.8,1.9,5.6] }, y:'Bayrağın hemen sağında.' },
-  { ad:'Bekçi kulübesi', yak:48, p:[24.9,2.9,4.15], k:{ a:50, e:12, r:11, h:[24.4,1.6,4.4] }, y:'Büstün sağındaki beyaz güvenlik kulübesi.' },
-  { ad:'Çöp konteyneri', yak:60, p:[47,2.5,19.2], k:{ a:195, e:18, r:14, h:[45.4,1.7,19] }, y:'Bahçenin sağ ön köşesinde, ağacın yanında.' } ];
+  { ad:'Bayrak', p:[21.2,9,3.7], k:{ a:36, e:8, r:20, h:[22.8,4.6,6.6] }, y:'Kule ile ana binanın birleştiği iç köşedeki bayrak direği.' },
+  { ad:'Atatürk büstü', yak:48, p:[23.5,3.8,7], k:{ a:50, e:9, r:9.5, h:[23.5,1.9,7] }, y:'Bayrak direği ile bekçi kulübesinin arasında.' },
+  { ad:'Bekçi kulübesi', yak:48, p:[23.3,4.5,11.4], k:{ a:22, e:4, r:7.4, h:[23.3,2,11.4] }, y:'Yola bakan beyaz güvenlik kulübesi, içinde bekçi durur. Boyu bayrak direğinin yarısı kadar.' },
+  { ad:'Park çıkış kapısı', yak:75, p:[-14.1,3.2,-9], n:[0,-1], k:{ a:166, e:14, r:18, h:[-13.5,1.4,-9] }, y:'Oyun parkının yanına, bahçeyle aynı düzeyde açılan kapı. Sağ yangın merdiveninden inenler buradan çıkar.' },
+  { ad:'Oyun parkı', yak:75, p:[-20.5,3.8,-13], k:{ a:-150, e:30, r:19, h:[-20.5,1,-13] }, y:'Anasınıfı çocukları için küçük park: kaydırak, salıncak, tahterevalli ve kum havuzu.' },
+  { ad:'Üzüm asması', yak:75, p:[-32.6,3.1,-9], k:{ a:-62, e:24, r:17, h:[-32.6,1.2,-9] }, y:'Küçük ağaçların arasında, çardağa sarılmış üzüm asması.' },
+  { ad:'Siyah örtü', yak:60, p:[-32.7,2.7,1.7], k:{ a:-58, e:12, r:13, h:[-32.7,1.1,1.7] }, y:'Yan bahçede, altında oturulan gölgelik.' },
+  { ad:'Geri dönüşüm konteyneri', yak:60, p:[47,2.5,19.2], k:{ a:195, e:18, r:14, h:[45.4,1.7,19] }, y:'Bahçenin sağ ön köşesinde, ağacın yanında. Belediyenin geri dönüşüm aracı arada bir gelip boşaltır.' } ];
 
 const kap = $('#etiketler'), bilgi = $('#bilgi'), v = new THREE.Vector3();
 bilgi.querySelector('.kapat').addEventListener('click', () => bilgi.hidden = true); $('#iceri').addEventListener('click', () => bolumAc('ic'));
@@ -166,14 +170,14 @@ function arkada(p) {
 
 /* O anda gösterilecek adlar: gezerken bölümler, kat açıkken odalar */
 function etiketler() {
-  if (S.mod === 'kat') return ODALAR.filter(o => o.kat === S.kat).sort((a, b) => (b.id === S.vurgu) - (a.id === S.vurgu)).map(o => ({ anahtar:o.id, ad:o.ad, p:[(o.x0 + o.x1) / 2, KATY[o.kat] + 1, (o.z0 + o.z1) / 2], vurgu:o.id === S.vurgu, oda:o }));
+  if (S.mod === 'kat') return [...Object.entries({ sag:22.8, orta:9.8, sol:-17.3 }).filter(([t]) => t === 'sag' ? S.kat < 5 : t === 'orta' ? S.kat !== 4 : S.kat).map(([t, x]) => ({ anahtar:'m-' + t, ad:MERDIVEN_AD[t], p:[x, KATY[S.kat] + 1, -5], merdiven:true })), ...ODALAR.filter(o => o.kat === S.kat && !/^(Merdivenler|Yürüyüş yolu) $/.test(o.ad)).sort((a, b) => (b.id === S.vurgu) - (a.id === S.vurgu)).map(o => ({ anahtar:o.id, ad:o.ad, p:[(o.x0 + o.x1) / 2, KATY[o.kat] + 1, (o.z0 + o.z1) / 2], vurgu:o.id === S.vurgu, oda:o }))];
   if (S.mod === 'normal' && bolum === 'gez' && $('#etk').checked) return BOLUM.map(b => ({ ...b, anahtar:b.ad, direk:true }));
   return [];
 }
 const dugmeler = new Map();
 function etiketTik(e) {
-  if (e.oda) return BOLUMLER.tur.odaSec(e.oda);
-  git({ ...e.k, sabit:true }); bilgi.querySelector('strong').textContent = e.ad; bilgi.querySelector('span').textContent = e.y; $('#iceri').hidden = e.ad !== 'Ana giriş'; bilgi.hidden = false; dokundu();
+  if (e.merdiven) return; if (e.oda) return BOLUMLER.tur.odaSec(e.oda);
+  git({ ...e.k, sabit:true }); bilgi.querySelector('strong').textContent = e.ad; bilgi.querySelector('span').textContent = e.y; $('#iceri').hidden = e.ad !== 'Ana giriş' || !admin.izinli('ic'); bilgi.hidden = false; dokundu();
 }
 function etiketle() {
   const l = etiketler(), dolu = [], var_ = new Set();
@@ -204,17 +208,18 @@ function boyutla() {
 }
 function kadrajla() {
   const f = FORMAT[bicim], o = f.w / f.h, k = $('#kadraj'), fh = Math.min(boy, en / o), fw = fh * o; kadrajQ = fh / boy; k.hidden = !kadrajAcik();
-  Object.assign(k.style, { width:fw + 'px', height:fh + 'px', left:(en - fw) / 2 + 'px', top:(boy - fh) / 2 + 'px' }); ust.width = f.w / 2; ust.height = f.h / 2; lens(1);
+  Object.assign(k.style, { width:fw + 'px', height:fh + 'px', left:(en - fw) / 2 + 'px', top:(boy - fh) / 2 + 'px' }); ust.width = f.w / 2; ust.height = f.h / 2; lens(1); BOLUMLER.film?.boz();
 }
-const FOV = () => S.drone ? { kam:66, takip:58, ogrenci:50 }[S.drone.bak] : S.mod === 'ic' ? 66 : 42, YAKIN = () => S.mod === 'ic' ? .06 : S.drone ? .12 : .5, lens = (q) => { kamera.near = YAKIN(); kamera.fov = 2 * Math.atan(Math.tan(FOV() * R / 2) * q) / R; kamera.updateProjectionMatrix(); };
+const FOV = () => S.rop ? 2 * Math.atan(S.rop.C.tv) / R : S.drone ? { kam:66, takip:58, ogrenci:50 }[S.drone.bak] : S.gezgin ? (S.gezgin.bak === 'goz' ? 68 : 58) : S.mod === 'ic' ? 66 : 42, YAKIN = () => S.mod === 'ic' ? .06 : S.drone || S.gezgin ? .12 : .5, lens = (q) => { kamera.near = YAKIN(); kamera.fov = 2 * Math.atan(Math.tan(FOV() * R / 2) * q) / R; kamera.updateProjectionMatrix(); };
 new ResizeObserver(boyutla).observe(alan);
 
 /* Bölüm değiştirme */
 function bolumAc(ad) {
+  if (!admin.izinli(ad)) return admin.ac(ad);
   if (kayit) BOLUMLER.film.kayitBitir(); if (oynatim) BOLUMLER.film.durdur();
   BOLUMLER[bolum].cik?.(); bolum = ad; document.body.dataset.bolum = ad; document.body.classList.remove('yerlestir'); bilgi.hidden = true; $('#mesaj').hidden = true; if (ad !== 'gez') $('#ipucu').classList.add('git');
   document.querySelectorAll('#bolumler button').forEach(b => b.dataset.b === ad ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('#panel').innerHTML = ''; $('#panel').scrollTop = 0; $('#kayitBtn').hidden = ad === 'film'; $('#zilBtn').hidden = !['gez', 'ic', 'drone', 'tasarla', 'film'].includes(ad); boyutla(); BOLUMLER[ad].gir(); kadrajla();
+  $('#panel').innerHTML = ''; $('#panel').scrollTop = 0; $('#kayitBtn').hidden = ad === 'film'; $('#zilBtn').hidden = !['gez', 'ic', 'etkinlik', 'drone', 'gezgin', 'tasarla', 'film', 'ozel'].includes(ad); boyutla(); BOLUMLER[ad].gir(); kadrajla();
 }
 let mesajSaat; function mesaj(y, dugme, is) {
   const m = $('#mesaj'); m.innerHTML = ''; m.append(Object.assign(document.createElement('span'), { textContent:y })); if (dugme) { const b = document.createElement('button'); b.textContent = dugme; b.onclick = () => { m.hidden = true; is(); }; m.append(b); }
@@ -224,8 +229,8 @@ let mesajSaat; function mesaj(y, dugme, is) {
 let son = performance.now();
 function kare(t) {
   if (mesgul) return; const dt = Math.min(.05, Math.max(0, (t - son) / 1000)); son = t;
-  if (oynatim) BOLUMLER.film.oynatKare();
-  else {
+  if (oynatim) return BOLUMLER.film.oynatKare();
+  {
     basili.forEach(k => isYap(k, dt));
     if ($('#oto').checked && !SERBEST() && !parmak.size && t - sonHareket > 1200) hedef.a += 9 * dt;
     BOLUMLER[bolum].kare?.(dt); if (!SERBEST()) sinirla(); const s = SERBEST() ? 1 : 1 - Math.exp(-dt * 7);
@@ -233,7 +238,6 @@ function kare(t) {
     for (let i = 0; i < 3; i++) durum.h[i] += (hedef.h[i] - durum.h[i]) * s;
     const y = evre(S.rota, sayi.tt); $('#yonerge').hidden = !y; if (y && $('#yonerge').textContent !== y) $('#yonerge').textContent = y;
   }
-  if (!sakin || !dalga.ok) { dalga(t / 1000); dalga.ok = true; }
-  if (!oynatim) sayi.ct += dt; hareketliler(); kamerayiKoy(); sahneCiz(); if (!oynatim) etiketle();
+  if (!oynatim) { sayi.ct += dt; otoZil.tik(); otoHava.tik(); } hareketliler(); kamerayiKoy(); sahneCiz(); if (!oynatim) etiketle();
   if (kayit) BOLUMLER.film.kayitKare(dt);
 }

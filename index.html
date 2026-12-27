@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Okulumuz 3 boyutlu</title>
-<meta name="claude:search" content="Bir okul binasının etkileşimli 3 boyutlu modeli ve film stüdyosu. Okul turu, deprem ve yangın tatbikatı, okulunu tasarla, kodla okulu yönet bölümleri vardır. Ana kapıdan girilip giriş katında ve 1. katta yürünür. Drone elle ya da çizilen rotayla uçar, okulun içine girer, çekimleri filme eklenir. Oryantiring oyununda 7 zarf aranır, sorular cevaplanır, parola bulunur. Teneffüste öğrenciler bahçeye çıkar, yoldan araçlar geçer, kar ve yağmur yağar. Sahne kaydedilir, metinler Türkçe sesle okunur, klipler sıralanır, yazı ve ses eklenir, Reels boyutunda video olarak kaydedilir. 3D school building viewer and video maker.">
+<meta name="claude:search" content="Bir okul binasının etkileşimli 3 boyutlu modeli ve film stüdyosu. Okul turu, deprem ve yangın tatbikatı, okulunu tasarla, kodla okulu yönet bölümleri vardır. Ana kapıdan girilip giriş katında, 1. katta, bilişim sınıfında, Fen laboratuvarında, 3. kattaki kütüphanede, 4. kattaki konferans salonunda ve en alttaki mescitte yürünür. Bahçede oyun parkı, üzüm asması ve siyah örtülü gölgelik vardır. Kız ya da erkek öğrenci seçilip onun gözünden ya da arkasından okul gezilir. Drone elle ya da çizilen rotayla uçar, okulun içine girer, çekimleri filme eklenir. Öğrencilerin resimleri koridordaki sergiye asılır, konferans salonu izleyicilerle dolar, konuşmacı ve slaytlar gösterilir. Oryantiring oyununda 7 zarf aranır, sorular cevaplanır, parola bulunur. Zil çalınca kızlı erkekli öğrenciler sınıflardan çıkıp merdivenlerden bahçeye ve kantine iner, nöbetçi öğretmenler dolaşır, ders saatinde koridorlar boştur. Öğrenci sayısı ayarlanır. Girişte veli görüşme alanı vardır. Özel etkinliklerde helikopter pankart açar, bayraklı askerler halatla iner, uçaktan çiçek atılır, ışıklı drone gösterisi yapılır. yoldan araçlar geçer, kar ve yağmur yağar. Sahne kaydedilir, metinler Türkçe sesle okunur, hazır video şablonları seçilir, sahneler sıralanır, yazı, efekt, geçiş, kadın ya da erkek seslendirme eklenir, Reels boyutunda video olarak kaydedilir. 3D school building viewer and video maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/yazitipleri.css">
 </head>
 <body data-bolum="gez">
 <header>
   <h1>Çavuşoğlu İsmail Yeşilyurt İmam Hatip Ortaokulu</h1>
   <nav id="bolumler" aria-label="Bölümler"></nav>
+  <button id="adminBtn" aria-pressed="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>Admin girişi</span></button>
 </header>
 <main>
   <aside id="panel" aria-label="Bölüm araçları"></aside>
@@ -22,14 +24,24 @@
     <p id="yonerge" role="status" hidden></p>
     <button id="kayitBtn" aria-pressed="false"><i></i><span>Klip çek</span></button>
     <button id="zilBtn">Teneffüs zili</button>
-    <div id="sesBar"><button id="sesAc" aria-pressed="false"></button><input type="range" id="sesCubuk" min="0" max="100" aria-label="Ses düzeyi"></div>
-    <button id="ayarBtn" aria-expanded="false" aria-controls="ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg><span>Ayarlar</span></button>
+    <button id="gitBtn" aria-haspopup="dialog">Doğrudan git</button>
+    <div id="sagUst">
+      <div id="sesBar"><button id="sesAc" aria-pressed="false"></button><input type="range" id="sesCubuk" min="0" max="100" aria-label="Ses düzeyi"></div>
+      <button id="ayarBtn" aria-expanded="false" aria-controls="ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg><span>Ayarlar</span></button>
+      <button id="tamBtn" aria-pressed="false" aria-label="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span></span></button>
+    </div>
+    <button id="panelBtn" aria-pressed="false">Araçları aç</button>
     <section id="ayarlar" aria-label="Ayarlar" hidden>
       <div><p class="baslik">Tema</p><div id="temalar"></div></div>
       <fieldset id="zaman"><legend>Günün saati</legend><button data-z="gunduz">Gündüz</button><button data-z="aksam">Akşam</button><button data-z="gece">Gece</button></fieldset>
-      <fieldset id="hava"><legend>Hava</legend><button data-h="acik">Açık</button><button data-h="kar">Kar</button><button data-h="yagmur">Yağmur</button><button data-h="sonbahar">Sonbahar</button></fieldset>
+      <fieldset id="hava"><legend>Hava</legend><button data-h="acik">Açık</button><button data-h="yagmur">Yağmur</button><button data-h="firtina">Fırtına</button><button data-h="kar">Kar yağıyor</button><button data-h="karli">Karlı, güneşli</button><button data-h="sonbahar">Sonbahar</button><button data-h="oto" class="tum">Kendiliğinden değişsin</button></fieldset>
+      <fieldset id="ruzgar"></fieldset>
       <fieldset id="boya"><legend>Zemin kat boyası</legend><button data-b="#96594a">Kiremit</button><button data-b="#86a083">Yeşil</button></fieldset>
+      <label class="alan" id="ogrAlan">Öğrenci kalabalığı: <output id="ogrO"></output><input type="range" id="ogrSayi" min="0" max="260" step="10"></label>
+      <label class="alan">Giriş panosundaki duyuru<input type="text" id="duyuru" maxlength="140" autocomplete="off"></label>
+      <label class="alan">Zil kendiliğinden çalsın<select id="otoZil"></select></label>
       <label><input type="checkbox" id="arac" checked> Arabalar, servisler ve yayalar</label>
+      <button id="kamCagir" type="button">Geri dönüşüm aracını çağır</button>
       <label><input type="checkbox" id="ortam"> Ortam sesleri</label>
       <label><input type="checkbox" id="oto"> Kendi kendine dönsün</label>
       <label><input type="checkbox" id="etk" checked> Bölüm adları görünsün</label>
@@ -43,17 +55,25 @@
       <button data-k="yukari" aria-label="Yukarıdan bak"><svg viewBox="0 0 24 24"><path d="M5 14l7-7 7 7"/></svg></button>
       <button data-k="asagi" aria-label="Aşağıdan bak"><svg viewBox="0 0 24 24"><path d="M5 10l7 7 7-7"/></svg></button>
     </div>
+    <div id="veliPerde"></div><div id="veliAlt" role="status" hidden><b></b><span></span></div>
+    <section id="atikHud" aria-label="Sıfır atık oyunu" hidden><div class="oust"><b id="atikSure">0:00</b><span id="atikPuan"></span><button id="atikBirak">Bırak</button></div><p><strong id="atikSay"></strong><br><span id="atikEl"></span></p><p id="atikYon"><i id="atikOk"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg></i><span id="atikYer"></span></p><div id="atikSec" hidden></div><p id="atikNot" role="status" hidden></p></section>
     <section id="oryHud" aria-label="Oryantiring" hidden><div class="oust"><b id="orySure">0:00</b><span id="orySicak" role="status"></span><button id="oryBirak">Ara ver</button></div><strong id="oryNo"></strong><p id="oryIpucu"></p><p id="oryYer" hidden></p><div id="oryHarf" class="harfler" aria-label="Toplanan harfler"></div><div class="sira"><button id="oryYardim">Yerini söyle (+30 sn)</button><button id="oryAc" class="ana" hidden>Zarfı aç</button></div></section>
     <button id="pipBtn" aria-label="Drone kamerasına geç" hidden><span>Drone kamerası</span></button>
     <p id="droneHud"></p>
-    <div id="droneBar" role="group" aria-label="Drone kameraları"><button data-b="kam">Drone kamerası</button><button data-b="takip">Drone’u izle</button><button data-b="ogrenci">Öğrenci</button><button id="tamBtn" aria-pressed="false">Tam ekran</button></div>
+    <div id="droneBar" role="group" aria-label="Drone kameraları"><button data-b="kam">Drone kamerası</button><button data-b="takip">Drone’u izle</button><button data-b="ogrenci">Öğrenci</button></div>
     <div class="cubuk" data-c="sol" aria-label="Yükselt, alçalt, döndür"><i></i></div><div class="cubuk" data-c="sag" aria-label="İleri, geri, yana"><i></i></div>
+    <div class="cubuk" data-c="yuru" aria-label="Yürüme çubuğu"><i></i></div><div id="gezBar"></div><div id="gezIs"></div>
     <div id="bilgi" role="status" hidden><strong></strong><span></span><button id="iceri" class="ana" hidden>İçeri gir</button><button class="kapat" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div id="acilar" role="group" aria-label="Hazır açılar"></div>
     <div id="mesaj" role="status" hidden></div>
   </div>
 </main>
+<dialog id="eserD" aria-label="Eser"></dialog>
+<dialog id="gitD" aria-label="Doğrudan git"></dialog>
+<dialog id="adminD" aria-label="Admin"></dialog>
 <dialog id="zarf" aria-label="Zarf"></dialog>
+<dialog id="sablonD" aria-label="Hazır video"></dialog>
+<dialog id="sesD" aria-label="Seslendirme"><h2>Seslendiriliyor</h2><progress id="sesDBar" max="1" value="0"></progress><p id="sesDYazi" role="status"></p><div class="sira"><button id="sesDVaz">Vazgeç</button></div></dialog>
 <dialog id="cikti" aria-labelledby="cikAd">
   <h2 id="cikAd">Video hazırlanıyor</h2>
   <progress id="cikBar" max="1" value="0"></progress>
@@ -62,26 +82,61 @@
   <div class="sira"><button id="cikKaydet" class="ana" hidden>Cihaza kaydet</button><button id="cikPaylas" hidden>Paylaş</button><button id="cikKapat">Vazgeç</button></div>
 </dialog>
 <input type="file" id="sesDosya" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden>
+<input type="file" id="medyaDosya" accept="image/*,video/*" multiple hidden>
+<input type="file" id="marsDosya" accept="audio/*,.mp3,.wav,.ogg,.m4a" hidden>
+<input type="file" id="etkDosya" accept="image/*" multiple hidden>
 <input type="file" id="paketDosya" accept=".json,application/json" multiple hidden>
 
 <script src="js/three.min.js"></script>
 <script src="js/mp4-muxer.js"></script>
 <script src="js/bina.js"></script>
+<script src="js/bahce.js"></script>
 <script src="js/cevre.js"></script>
 <script src="js/plan.js"></script>
+<script src="js/basliklar.js"></script>
+<script src="js/takvim.js"></script>
 <script src="js/dunya.js"></script>
 <script src="js/canli.js"></script>
 <script src="js/uygulama.js"></script>
+<script src="js/ruzgar.js"></script>
 <script src="js/doku.js"></script>
 <script src="js/icmekan.js"></script>
+<script src="js/katlar.js"></script>
+<script src="js/salon.js"></script>
+<script src="js/odalar.js"></script>
+<script src="js/sinif.js"></script>
+<script src="js/ogrenci.js"></script>
 <script src="js/tur.js"></script>
 <script src="js/tasarla.js"></script>
 <script src="js/kodla.js"></script>
 <script src="js/ses.js"></script>
+<script src="js/kisi.js"></script>
 <script src="js/anlatim.js"></script>
+<script src="js/piper.js"></script>
+<script src="js/yazi.js"></script>
+<script src="js/efekt.js"></script>
+<script src="js/sablon.js"></script>
 <script src="js/film.js"></script>
+<script src="js/sunucu.js"></script>
+<script src="js/roportaj.js"></script>
 <script src="js/drone.js"></script>
+<script src="js/gezgin.js"></script>
+<script src="js/mevsim.js"></script>
 <script src="js/oryantiring.js"></script>
+<script src="js/sergi-veri.js"></script>
+<script src="js/sergi.js"></script>
+<script src="js/etkinlik.js"></script>
+<script src="js/dogrudan.js"></script>
+<script src="js/gunler.js"></script>
+<script src="js/pano.js"></script>
+<script src="js/toren.js"></script>
+<script src="js/atik.js"></script>
+<script src="js/veli.js"></script>
+<script src="js/kapi.js"></script>
+<script src="js/ozel.js"></script>
+<script src="js/isikli.js"></script>
+<script src="js/ozelbolum.js"></script>
+<script src="js/admin.js"></script>
 <script src="js/ayarlar.js"></script>
 <script src="js/basla.js"></script>
 </body>

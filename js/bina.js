@@ -2,7 +2,7 @@
    x: binanın uzunluğu, y: yükseklik, z: ön cephe artı yönde. */
 const OKUL_ADI = ['ÇAVUŞOĞLU İSMAİL YEŞİLYURT', 'İMAM HATİP ORTAOKULU'];   // tabela yazısı
 
-const RENK = { duvar:'#f4f5f5', bant:'#86a083', cerceve:'#1d2224', taban:'#96594a', metal:'#aab0b2' };
+const RENK = { duvar:'#f4f5f5', bant:'#86a083', cerceve:'#1d2224', taban:'#96594a', yagmurluk:'#7a1a2e', metal:'#aab0b2' };
 
 /* Her seferinde aynı sonucu veren rastgele sayı */
 let tohum = 7;
@@ -24,7 +24,7 @@ const kova = { mat:[], taban:[], cam:[], isik:[], cekirdek:[] };
 const EN = [4.4, 7, 7.4, 7.2, 4.6, 7.2], ARA = (40 - EN.reduce((a, b) => a + b)) / 7, GOZ = [];
 { let x = -20; EN.forEach(e => { x += ARA; GOZ.push([x, x + e]); x += e; }); }
 const KAPILAR = { ana:{ x:(GOZ[4][0] + GOZ[4][1]) / 2, z:11.4 }, iki:{ x:GOZ[2][0] + 1, z:10.4 } };
-const KATY = [1.8, 5.2, 8.6, 12, 16.2];                       // kat döşemelerinin yüksekliği
+const KATY = [1.8, 5.2, 8.6, 12, 16.2, -1.6];                 // kat döşemelerinin yüksekliği; sonuncusu eksi 1. kat
 let yer = new THREE.Matrix4();
 const konum = (x = 0, z = 0, aci = 0, y = 0) => { yer = new THREE.Matrix4().makeRotationY(aci).setPosition(x, y, z); };
 
@@ -245,5 +245,12 @@ function girisKur(sahne, ana, kapi2, D) {
   const b0 = kapi2[0] - .5, b1 = kapi2[1] + .5, Q = D + 1.9;
   blok('taban', b0, b1, 0, PY - .08, D, Q); blok('mat', b0, b1, PY - .08, PY, D, Q, '#a5a7a5'); merdiven(b0 + .25, b1 - .25, Q);
   korkuluk(b0 + .06, PY, D + .1, b0 + .06, PY, Q); korkuluk(b1 - .06, PY, D + .1, b1 - .06, PY, Q);
-  blok('mat', kapi2[0] - .3, kapi2[1] + .3, 4.42, 4.55, D, D + 1.3, '#4c5557');
+  /* İki girişte de sahanlığı örten bordo yağmurluk: arkası yüksek, önü alçak */
+  const yagmurluk = (x0, x1, z1, yA, yO) => {
+    const B_ = RENK.yagmurluk, w = x1 - x0, L = Math.hypot(z1 - D, yA - yO), aci = Math.atan2(yA - yO, z1 - D), egik = (x, y, en, kal, renk) => kova.mat.push([new THREE.Matrix4().makeRotationX(aci).setPosition(x, (yA + yO) / 2 + y, (D + z1) / 2).scale(new THREE.Vector3(en, kal, L)), renk]);
+    egik((x0 + x1) / 2, 0, w, .07, B_); const n = Math.round(w / .42); for (let i = 0; i <= n; i++) egik(x0 + .03 + i * (w - .06) / n, .055, .05, .05, B_);
+    blok('mat', x0 - .03, x1 + .03, yO - .2, yO + .08, z1 - .05, z1 + .03, B_); for (const x of [x0 + .05, x1 - .05]) egik(x, -.08, .08, .12, B_);
+    for (const x of [x0 + .16, x1 - .16]) blok('mat', x - .045, x + .045, PY, yO - .02, z1 - .3, z1 - .21, RENK.metal);
+  };
+  yagmurluk(b0 - .1, b1 + .1, Q + .2, 4.95, 4.5); yagmurluk(a0 - .1, a1 + .1, P + .2, 4.34, 4.02);
 }
